@@ -3,6 +3,8 @@
  * Env vars required: AIRTABLE_ACCESS_TOKEN (or AIRTABLE_API_KEY), AIRTABLE_BASE_ID
  */
 
+import { enqueueLead } from "@/lib/lead-queue";
+
 type AirtableAttachment = { url: string };
 type AirtableFieldValue =
   | string
@@ -22,11 +24,55 @@ function sanitizeFields(fields: AirtableFields): AirtableFields {
   return out;
 }
 
-async function writeAirtableRecord(params: {
+type WriteParams = {
   tableName: string;
   fields: AirtableFields;
   optionalFields?: string[];
-}): Promise<{ id: string }> {
+  /** Set by the retry cron so a failed replay is not queued twice. */
+  skipQueue?: boolean;
+};
+
+/**
+ * Writes a record. If Airtable rejects it (bad token, outage, wrong field), the
+ * lead is parked in the failed-leads queue and the error is re-thrown so the
+ * calling route keeps its existing fallback (email notice).
+ */
+export async function writeAirtableRecord(params: WriteParams): Promise<{ id: string }> {
+  try {
+    return await writeOnce(params);
+  } catch (error) {
+    if (!params.skipQueue) {
+      await enqueueLead({
+        tableName: params.tableName,
+        fields: params.fields,
+        failedAt: new Date().toISOString(),
+        error: error instanceof Error ? error.message.slice(0, 300) : "unknown error",
+      });
+    }
+    throw error;
+  }
+}
+
+/** Cheap read used by the daily cron to detect an invalid or revoked token. */
+export async function checkAirtableAccess(): Promise<{ ok: boolean; detail: string }> {
+  const apiKey = process.env.AIRTABLE_ACCESS_TOKEN ?? process.env.AIRTABLE_API_KEY;
+  const baseId = process.env.AIRTABLE_BASE_ID;
+  const table = process.env.AIRTABLE_DJ_TABLE?.trim() || "Candidate Applications";
+  if (!apiKey || !baseId) return { ok: false, detail: "AIRTABLE token or AIRTABLE_BASE_ID is not set" };
+  try {
+    const res = await fetch(
+      `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}?maxRecords=1`,
+      { headers: { Authorization: `Bearer ${apiKey}` } }
+    );
+    if (res.ok) return { ok: true, detail: "ok" };
+    const body = await res.text();
+    return { ok: false, detail: `${res.status} ${body.slice(0, 200)}` };
+  } catch (error) {
+    return { ok: false, detail: error instanceof Error ? error.message : "network error" };
+  }
+}
+
+async function writeOnce(params: WriteParams): Promise<{ id: string }> {
   const apiKey =
     process.env.AIRTABLE_ACCESS_TOKEN ?? process.env.AIRTABLE_API_KEY;
   const baseId = process.env.AIRTABLE_BASE_ID;
