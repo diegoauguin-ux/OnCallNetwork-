@@ -218,3 +218,11 @@ export async function sendDjInternalNotice(record: Record<string, string>, reply
   );
   return trySend(NOTIFY_TO, `New DJ enquiry: ${subjectName}`, html, replyTo);
 }
+
+export async function sendAirtableAlert(subject: string, lines: string[]): Promise<SendResult> {
+  const html = brand(
+    escapeHtml(subject),
+    lines.map((l) => `<p style="margin:0 0 10px">${escapeHtml(l)}</p>`).join("")
+  );
+  return trySend(NOTIFY_TO, `ALERT: ${subject}`, html);
+}

@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
         "Saved to Airtable": recordSaved ? "Yes" : "NO - check logs",
       },
       d.email,
-      `${d.fullName} (${d.eventType})`
+      `${d.fullName} (${d.eventType})${recordSaved ? "" : " - NOT SAVED to Airtable"}`
     );
 
     if (!recordSaved && !noticeSent.ok) {
