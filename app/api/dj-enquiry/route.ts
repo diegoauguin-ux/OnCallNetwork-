@@ -27,7 +27,7 @@ const schema = z.object({
     .default(""),
   company: z.string().trim().max(120).optional().default(""),
   eventType: z.enum(DJ.eventTypes as unknown as [string, ...string[]], {
-    errorMap: () => ({ message: "Please choose an event type" }),
+    error: "Please choose an event type",
   }),
   eventDate: z
     .string()
@@ -42,7 +42,7 @@ const schema = z.object({
   message: z.string().trim().max(2000).optional().default(""),
   sourcePage: z.string().trim().max(200).optional().default(""),
   consentAccepted: z.literal(true, {
-    errorMap: () => ({ message: "Please accept the Privacy Policy and Terms and Conditions." }),
+    error: "Please accept the Privacy Policy and Terms and Conditions.",
   }),
   turnstileToken: z.string().optional(),
   website: z.string().optional(),
