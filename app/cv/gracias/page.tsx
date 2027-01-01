@@ -14,9 +14,9 @@ const TALLY_FORM_ID = process.env.TALLY_CV_FORM_ID || "6DDe4O";
 export default async function CvGraciasPage({
   searchParams,
 }: {
-  searchParams: { session_id?: string };
+  searchParams: Promise<{ session_id?: string }>;
 }) {
-  const sessionId = searchParams.session_id;
+  const sessionId = (await searchParams).session_id;
   const result = await checkPaidSession(sessionId);
 
   if (!result.paid || !sessionId) {
