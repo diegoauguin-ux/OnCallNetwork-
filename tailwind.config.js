@@ -18,8 +18,8 @@ module.exports = {
         muted: "#5B6560",
       },
       fontFamily: {
-        display: ["'Instrument Serif'", "Georgia", "serif"],
-        sans: ["'Geist Variable'", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       maxWidth: { site: "1280px" },
       borderRadius: {
