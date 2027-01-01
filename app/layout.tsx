@@ -5,21 +5,35 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import JsonLd from "@/components/json-ld";
 import Analytics from "@/components/analytics";
 import PostHogProvider from "@/components/PostHogProvider";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
-import "@fontsource-variable/geist";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const displayFont = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+const sansFont = localFont({
+  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  variable: "--font-sans",
+  weight: "100 900",
+  display: "swap",
+});
 
 const BASE_URL = "https://www.oncallnetwork.com.au";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "On Call Network | Sydney Hospitality Recruitment and CV Rewrite",
+    default: "Hospitality Staff Agency Sydney | Casual Staff $99 | On Call Network",
     template: "%s | On Call Network",
   },
   description:
-    "Founder-led Sydney hospitality recruitment: $99 casual intros, 18% permanent placements. Plus an Australian CV rewrite for $39.",
+    "Sydney hospitality staff agency. Casual waitstaff, baristas, bartenders and kitchen hands for a flat $99, permanent hires for 18%. No hourly markup.",
   keywords: [
     "Sydney hospitality recruitment",
     "hospitality staff Sydney",
@@ -42,7 +56,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "On Call Network | Sydney Hospitality Recruitment",
     description:
-      "The Sydney hospitality recruiter venues actually trust. One founder, one phone number, every candidate personally interviewed. Introduction-backed service credit and 60-day replacement guarantees.",
+      "The Sydney hospitality recruiter venues actually trust. One founder, one phone number, every candidate personally interviewed. 60-day replacement guarantee on permanent hires.",
     url: BASE_URL,
     siteName: "On Call Network",
     images: [
@@ -92,7 +106,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-AU" suppressHydrationWarning>
+    <html lang="en-AU" className={`${displayFont.variable} ${sansFont.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <style dangerouslySetInnerHTML={{ __html: `[data-hydration-error] { display: none !important; }` }} />
         <JsonLd />

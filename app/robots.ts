@@ -4,7 +4,7 @@ const BASE_URL = "https://www.oncallnetwork.com.au";
 const AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot"];
 
 export default function robots(): MetadataRoute.Robots {
-  const disallow = ["/api/", "/register/", "/cv/gracias"];
+  const disallow = ["/api/", "/cv/gracias"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow },
