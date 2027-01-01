@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
+import ScrollOnMount from "@/components/scroll-on-mount";
 import ServiceFromUrl from "@/components/service-from-url";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/phone";
 import {
@@ -222,7 +223,7 @@ export default function ContactForm() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             {status === "success" ? (
-              <div className="h-full flex items-center justify-center">
+              <ScrollOnMount className="h-full flex items-center justify-center">
                 <div className="text-center p-8 bg-green-50 rounded-md">
                   <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-8 h-8 text-green-600" />
@@ -238,7 +239,7 @@ export default function ContactForm() {
                     Submit another request
                   </button>
                 </div>
-              </div>
+              </ScrollOnMount>
             ) : (
               <form onSubmit={handleSubmit} className="p-6 md:p-8 bg-[#F6F3EC] rounded-md " noValidate>
                 <label className="hidden" aria-hidden="true">

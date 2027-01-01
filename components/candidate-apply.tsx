@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { roleNeedsRsa } from "@/lib/candidate-roles";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
+import ScrollOnMount from "@/components/scroll-on-mount";
 import {
   AlertCircle,
   Check,
@@ -291,7 +292,7 @@ export default function CandidateApply() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             {status === "success" ? (
-              <div className="p-6 md:p-8 bg-green-50 rounded-md border border-green-200 text-center">
+              <ScrollOnMount className="p-6 md:p-8 bg-green-50 rounded-md border border-green-200 text-center">
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -309,7 +310,7 @@ export default function CandidateApply() {
                   Check your inbox for a confirmation email.
                 </p>
                 <a href="#top" className="text-[#14342B] font-semibold hover:text-[#B9452D]">Back to home &uarr;</a>
-              </div>
+              </ScrollOnMount>
             ) : (
               <form
                 onSubmit={handleSubmit}
