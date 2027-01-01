@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ScrollOnMount from "@/components/scroll-on-mount";
 import dynamic from "next/dynamic";
 import { AlertCircle, CheckCircle, Loader2, Send } from "lucide-react";
 import { DJ } from "@/lib/dj";
@@ -133,7 +134,7 @@ export default function DjEnquiryForm({ sourcePage, defaultEventType }: { source
 
   if (status === "success") {
     return (
-      <div className="rounded-md bg-green-50 p-8 text-center" role="status">
+      <ScrollOnMount className="rounded-md bg-green-50 p-8 text-center">
         <CheckCircle className="mx-auto mb-3 h-10 w-10 text-green-600" />
         <h3 className="font-display text-[30px] tracking-tight text-[#14342B]">Enquiry received</h3>
         <p className="mx-auto mt-2 max-w-[44ch] text-gray-600">
@@ -142,7 +143,7 @@ export default function DjEnquiryForm({ sourcePage, defaultEventType }: { source
         <button onClick={() => setStatus("idle")} className="mt-5 font-semibold text-[#14342B] hover:text-[#B9452D]">
           Send another enquiry
         </button>
-      </div>
+      </ScrollOnMount>
     );
   }
 
@@ -166,7 +167,7 @@ export default function DjEnquiryForm({ sourcePage, defaultEventType }: { source
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="dj-email" className={label}>Work email *</label>
+          <label htmlFor="dj-email" className={label}>Email *</label>
           <input id="dj-email" type="email" className={input} value={form.email} onChange={set("email")} required autoComplete="email" />
         </div>
         <div>
