@@ -16,8 +16,8 @@ export function generateStaticParams() {
   return DJ_SUBPAGES.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const page = subPageBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const page = subPageBySlug((await params).slug);
   if (!page) return {};
   const path = DJ_SUBPAGE_PATH(page.slug);
   return {
@@ -38,8 +38,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function DjSubPage({ params }: { params: { slug: string } }) {
-  const page = subPageBySlug(params.slug);
+export default async function DjSubPage({ params }: { params: Promise<{ slug: string }> }) {
+  const page = subPageBySlug((await params).slug);
   if (!page) notFound();
   const path = DJ_SUBPAGE_PATH(page.slug);
   const related = DJ_SUBPAGES.filter((p) => page.other.includes(p.slug));
