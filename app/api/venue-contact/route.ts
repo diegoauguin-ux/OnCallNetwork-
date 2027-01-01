@@ -40,9 +40,7 @@ const venueSchema = z.object({
   immediateNeed: z.string().trim().max(120).optional().default(""),
   additionalNotes: z.string().trim().max(2000).optional().default(""),
   consentAccepted: z.literal(true, {
-    errorMap: () => ({
-      message: "Please accept the Privacy Policy and Terms and Conditions.",
-    }),
+    error: "Please accept the Privacy Policy and Terms and Conditions.",
   }),
   turnstileToken: z.string().optional(),
   website: z.string().optional(),
