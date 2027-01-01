@@ -12,12 +12,15 @@ const PREFIX = "failed-leads/";
 export type QueuedLead = {
   tableName: string;
   fields: Record<string, unknown>;
+  /** Fields Airtable may not have; dropped on retry. */
+  optionalFields?: string[];
   failedAt: string;
   error: string;
 };
 
 function getKey(): Buffer | null {
-  const secret = process.env.CRON_SECRET;
+  // Falls back to the Blob token so leads are still queued if CRON_SECRET is missing.
+  const secret = process.env.CRON_SECRET || process.env.BLOB_READ_WRITE_TOKEN;
   return secret ? createHash("sha256").update(secret).digest() : null;
 }
 
@@ -40,7 +43,7 @@ function decrypt(payload: string, key: Buffer): QueuedLead {
 export async function enqueueLead(lead: QueuedLead): Promise<boolean> {
   const key = getKey();
   if (!key || !process.env.BLOB_READ_WRITE_TOKEN) {
-    console.error("[lead-queue] CRON_SECRET or BLOB_READ_WRITE_TOKEN missing; lead NOT queued");
+    console.error("[lead-queue] BLOB_READ_WRITE_TOKEN missing; lead NOT queued");
     return false;
   }
   try {

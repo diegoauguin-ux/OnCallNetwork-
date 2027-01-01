@@ -19,7 +19,7 @@ type AirtableFields = Record<string, AirtableFieldValue>;
 function sanitizeFields(fields: AirtableFields): AirtableFields {
   const out: AirtableFields = {};
   for (const [k, v] of Object.entries(fields)) {
-    out[k] = typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+    out[k] = typeof v === "string" && /^[=+\-@\t\r]/.test(v) && !/^\+[\d\s()-]+$/.test(v) ? `'${v}` : v;
   }
   return out;
 }
@@ -45,6 +45,7 @@ export async function writeAirtableRecord(params: WriteParams): Promise<{ id: st
       await enqueueLead({
         tableName: params.tableName,
         fields: params.fields,
+        optionalFields: params.optionalFields,
         failedAt: new Date().toISOString(),
         error: error instanceof Error ? error.message.slice(0, 300) : "unknown error",
       });
@@ -53,18 +54,21 @@ export async function writeAirtableRecord(params: WriteParams): Promise<{ id: st
   }
 }
 
-/** Cheap read used by the daily cron to detect an invalid or revoked token. */
+/**
+ * Cheap read used by the daily cron to detect an invalid or revoked token.
+ * A 403 means the token is valid but write-only, which is how OCN's token is set up.
+ */
 export async function checkAirtableAccess(): Promise<{ ok: boolean; detail: string }> {
   const apiKey = process.env.AIRTABLE_ACCESS_TOKEN ?? process.env.AIRTABLE_API_KEY;
   const baseId = process.env.AIRTABLE_BASE_ID;
-  const table = process.env.AIRTABLE_DJ_TABLE?.trim() || "Candidate Applications";
+  const table = process.env.AIRTABLE_DJ_TABLE?.trim() || "DJ Enquiries";
   if (!apiKey || !baseId) return { ok: false, detail: "AIRTABLE token or AIRTABLE_BASE_ID is not set" };
   try {
     const res = await fetch(
       `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}?maxRecords=1`,
       { headers: { Authorization: `Bearer ${apiKey}` } }
     );
-    if (res.ok) return { ok: true, detail: "ok" };
+    if (res.ok || res.status === 403) return { ok: true, detail: "ok" };
     const body = await res.text();
     return { ok: false, detail: `${res.status} ${body.slice(0, 200)}` };
   } catch (error) {
@@ -170,45 +174,8 @@ export async function createVenueRecord(
   return writeAirtableRecord({
     tableName,
     fields,
-    optionalFields: ["Consent Timestamp"],
+    optionalFields: ["Consent Timestamp", "Immediate Need"],
   });
-}
-
-export interface WorkerRecord {
-  fullName: string;
-  email: string;
-  phone: string;
-  role: string;
-  workExperience: number;
-  hasRSA: string;
-  suburb: string;
-  availability: string;
-  additionalNotes?: string;
-}
-
-export async function createWorkerRecord(
-  data: WorkerRecord
-): Promise<{ id: string }> {
-  const tableName =
-    process.env.AIRTABLE_WORKERS_TABLE_NAME ??
-    process.env.AIRTABLE_CANDIDATE_TABLE ??
-    process.env.AIRTABLE_CANDIDATE_APPLICATIONS_TABLE_NAME ??
-    "Candidate Applications";
-
-  const fields: AirtableFields = {
-    "Full Name": data.fullName,
-    Email: data.email,
-    Phone: data.phone,
-    Role: data.role,
-    "Work Experience (years)": data.workExperience,
-    "Has RSA": data.hasRSA,
-    Suburb: data.suburb,
-    Availability: data.availability,
-  };
-
-  if (data.additionalNotes) fields["Notes"] = data.additionalNotes;
-
-  return writeAirtableRecord({ tableName, fields });
 }
 
 export interface CandidateApplicationRecord {
@@ -238,7 +205,7 @@ export async function createCandidateApplicationRecord(
 ): Promise<{ id: string }> {
   const tableName =
     process.env.AIRTABLE_CANDIDATE_APPLICATIONS_TABLE_NAME ??
-    "Candidate Applications";
+    "Workers";
 
   const fields: AirtableFields = {
     "Full Name": record.fullName,

@@ -18,19 +18,14 @@ export const PRICING = {
     fee: 99,
     feeDisplay: "$99 per introduction",
     currency: "AUD",
-    gstTreatment: "ex GST",
     payableWhen: "on first confirmed shift",
-    noShowGuarantee: "Service credit + replacement intro if candidate doesn't show",
+    noShowGuarantee: "No fee if the candidate misses the confirmed shift",
   },
-  gstDisclosure:
-    "All prices are GST-exclusive. GST added on invoice where applicable.",
 } as const;
 
 export const SERVICE_DROPDOWN_OPTIONS = [
   "Permanent Placement (18% of annual salary)",
   "Casual Introduction ($99 per intro)",
-  "Priority plan (enquire)",
-  "Venue partner (enquire)",
   "General Enquiry",
 ] as const;
 
