@@ -19,7 +19,7 @@ export const DJ = {
   brand: "On Call Network",
   residentDj: "Diego Pascal",
   city: "Sydney",
-  instagram: "https://instagram.com/diegopascal",
+  instagram: "https://instagram.com/djdiegopascal",
   soundcloud: "https://soundcloud.com/diego-632302372",
   // A real photo of the DJ at work (not stock). Put the file in /public/img and set
   // e.g. { src: "/img/diego-pascal-dj.jpg", alt: "DJ Diego Pascal performing in Sydney", width: 1200, height: 1500 }.
