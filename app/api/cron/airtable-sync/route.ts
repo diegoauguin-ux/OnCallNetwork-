@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   const failures: string[] = [];
   for (const { url, lead } of queued) {
     try {
-      await writeAirtableRecord({ tableName: lead.tableName, fields: lead.fields as never, skipQueue: true });
+      await writeAirtableRecord({ tableName: lead.tableName, fields: lead.fields as never, optionalFields: lead.optionalFields, skipQueue: true });
       await removeQueuedLead(url);
       saved++;
     } catch (error) {
