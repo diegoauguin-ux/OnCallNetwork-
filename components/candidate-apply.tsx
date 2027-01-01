@@ -47,6 +47,7 @@ const roleOptions = [
   "FOH Manager",
   "BOH Manager",
   "Bartender",
+  "Waitstaff",
   "Barista",
   "Chef",
   "Kitchen Hand",
@@ -273,8 +274,8 @@ export default function CandidateApply() {
             </h2>
             <p className="text-base md:text-lg text-gray-600 mb-6 md:mb-8">
               Apply in about 60 seconds: name, contact and role. Your CV is optional.
-              Diego reads every application personally and replies within 48
-              hours if there is a likely match for your profile in Sydney.
+              Diego reads every application and will contact you if a role comes
+              up that fits your profile. We can&apos;t promise shifts.
             </p>
             <ul className="space-y-3 text-sm text-gray-700">
               <li className="flex items-start gap-2"><Check className="w-4 h-4 text-[#B9452D] mt-0.5 flex-shrink-0" /> Free to join, candidates never pay OCN.</li>
@@ -301,14 +302,13 @@ export default function CandidateApply() {
                 </motion.div>
                 <h3 className="text-2xl font-bold text-[#14342B] mb-2">Application received</h3>
                 <p className="text-gray-700 mb-3">
-                  Diego reviews every application personally and will be in
-                  touch within 48 hours if there&apos;s a match for your
-                  profile.
+                  Diego reads every application and will contact you if a role
+                  comes up that fits your profile. We can&apos;t promise shifts.
                 </p>
-                <p className="text-sm text-gray-500 mb-4">
+                <p className="text-sm text-gray-600 mb-4">
                   Check your inbox for a confirmation email.
                 </p>
-                <a href="#venues" className="text-[#14342B] font-semibold hover:text-[#B9452D]">Back to home &uarr;</a>
+                <a href="#top" className="text-[#14342B] font-semibold hover:text-[#B9452D]">Back to home &uarr;</a>
               </div>
             ) : (
               <form
@@ -359,7 +359,7 @@ export default function CandidateApply() {
                   </div>
 
                   <div>
-                    <label htmlFor="apply-cv" className="block text-sm font-medium text-[#14342B] mb-1.5">CV (PDF or Word) <span className="font-normal text-gray-500">(optional, you can send it later)</span></label>
+                    <label htmlFor="apply-cv" className="block text-sm font-medium text-[#14342B] mb-1.5">CV (PDF or Word) <span className="font-normal text-gray-600">(optional, you can send it later)</span></label>
                     <input
                       id="apply-cv"
                       type="file"
@@ -367,12 +367,12 @@ export default function CandidateApply() {
                       onChange={(e) => setCvFile(e.target.files?.[0] ?? null)}
                       className="w-full h-[52px] text-base px-3 py-2 rounded-lg border border-[#E2DDD1] focus:border-[#0E1512] focus:ring-0 bg-white"
                     />
-                    <p className="text-[13px] text-gray-500 mt-1">No CV on your phone? Skip it, we will follow up. Or <a href="/cv" className="underline">get an Australian CV in 24 hours</a>.</p>
+                    <p className="text-[13px] text-gray-600 mt-1">No CV on your phone? You can send it later. Or <a href="/cv" className="underline">get an Australian CV in 24 hours</a>.</p>
                   </div>
 
                   <div>
                     <label htmlFor="apply-rsa-certificate" className="block text-sm font-medium text-[#14342B] mb-1.5">
-                      RSA certificate (PDF or image) <span className="font-normal text-gray-500">(optional, a photo is fine)</span>
+                      RSA certificate (PDF or image) <span className="font-normal text-gray-600">(optional, a photo is fine)</span>
                     </label>
                     <input
                       id="apply-rsa-certificate"
@@ -381,7 +381,7 @@ export default function CandidateApply() {
                       onChange={(e) => setRsaCertificateFile(e.target.files?.[0] ?? null)}
                       className="w-full h-[52px] text-base px-3 py-2 rounded-lg border border-[#E2DDD1] focus:border-[#0E1512] focus:ring-0 bg-white"
                     />
-                    <p className="text-[13px] text-gray-500 mt-1">
+                    <p className="text-[13px] text-gray-600 mt-1">
                       {rsaRequired
                         ? "In NSW you need a valid RSA to serve alcohol. Add a photo now or we will ask you for it later."
                         : "Not required for this role. Add it if you have one."}
@@ -398,7 +398,7 @@ export default function CandidateApply() {
                       }}
                       className="flex w-full items-center justify-between py-2 text-left text-[15px] font-medium text-[#14342B]"
                     >
-                      <span>Add more details <span className="font-normal text-gray-500">(optional, helps us match you faster)</span></span>
+                      <span>Add more details <span className="font-normal text-gray-600">(optional, helps us match you faster)</span></span>
                       <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${showMore ? "rotate-180" : ""}`} />
                     </button>
 
@@ -475,7 +475,7 @@ export default function CandidateApply() {
                         <div ref={setFieldRef("briefIntro")}>
                           <label htmlFor="apply-intro" className="block text-sm font-medium text-[#14342B] mb-1.5">Short intro</label>
                           <textarea id="apply-intro" className="w-full min-h-[110px] text-base p-4 rounded-lg border border-[#E2DDD1] focus:border-[#0E1512] focus:ring-0 resize-none" value={formData.briefIntro} onChange={(e)=>setValue("briefIntro", e.target.value.slice(0,300))} placeholder="Your best venue, your specialty, and what makes you reliable." />
-                          <p className={`text-[13px] mt-1 ${introRemaining < 20 ? "text-red-600" : "text-gray-500"}`}>{introRemaining} characters remaining</p>
+                          <p className={`text-[13px] mt-1 ${introRemaining < 20 ? "text-red-600" : "text-gray-600"}`}>{introRemaining} characters remaining</p>
                           {errors.briefIntro && <p className="text-[13px] text-red-600 mt-1">{errors.briefIntro}</p>}
                         </div>
                       </div>
@@ -483,12 +483,18 @@ export default function CandidateApply() {
                   </div>
 
                   <div ref={setFieldRef("legalConfirmation")} className="pt-2">
-                    <button type="button" onClick={() => { const v = !formData.legalConfirmation; setValue("legalConfirmation", v); setValue("termsAccepted", v); }} className="w-full min-h-[48px] flex items-start gap-3 text-left">
-                      <span className={`w-6 h-6 mt-0.5 rounded border-2 flex items-center justify-center ${formData.legalConfirmation ? "bg-[#14342B] border-[#14342B]" : "border-gray-400"}`}><Check className="w-4 h-4 text-white" /></span>
+                    <label className="flex min-h-[48px] w-full cursor-pointer items-start gap-3 text-left">
+                      <input
+                        type="checkbox"
+                        checked={formData.legalConfirmation}
+                        onChange={(e) => { setValue("legalConfirmation", e.target.checked); setValue("termsAccepted", e.target.checked); }}
+                        aria-invalid={!!errors.legalConfirmation}
+                        className="mt-0.5 h-6 w-6 shrink-0 accent-[#14342B]"
+                      />
                       <span className="text-[15px] text-gray-700">I confirm I have the legal right to work in Australia, my information is accurate, and I agree to the{" "}
                         <a href="/terms-and-conditions" target="_blank" className="underline" rel="noopener noreferrer">Terms</a>{" "}and{" "}
                         <a href="/privacy" target="_blank" className="underline" rel="noopener noreferrer">Privacy Policy</a>.</span>
-                    </button>
+                    </label>
                     {errors.legalConfirmation && <p className="text-[13px] text-red-600 mt-1">{errors.legalConfirmation}</p>}
                   </div>
 

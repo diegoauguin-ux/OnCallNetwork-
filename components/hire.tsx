@@ -6,7 +6,7 @@ import { PRICING } from "@/lib/pricing";
 const PROOF = [
   "Every candidate interviewed and reference-checked",
   "No hourly markup. You pay the worker directly",
-  "Written service credit and 60-day guarantee",
+  "No-show? You don't pay. 60-day guarantee on permanent hires",
 ];
 
 export default function Hire() {
@@ -36,8 +36,8 @@ export default function Hire() {
               <span className="num font-display text-[88px] leading-[0.8] tracking-tight text-forest">${PRICING.casualIntro.fee}</span>
               <span className="pb-1 text-[15px] text-muted">per introduction</span>
             </div>
-            <p className="mt-5 text-[15.5px] text-ink/70">Pre-screened candidate, same-day where capacity allows. Pay on first confirmed shift.</p>
-            <Link href="/#contact?service=casual" className="btn btn-outline mt-8 self-start">Get a candidate</Link>
+            <p className="mt-5 text-[15.5px] text-ink/70">Interviewed and reference-checked, subject to availability. You pay after the first confirmed shift.</p>
+            <Link href="/?service=casual#contact" className="btn btn-outline mt-8 self-start">Get a candidate</Link>
           </Reveal>
 
           <Reveal delay={80} className="flex flex-col bg-forest p-8 text-paper md:p-10">
@@ -51,13 +51,14 @@ export default function Hire() {
               Shortlist of three in 5 to 7 days. Paid only when they start.{" "}
               <span className="text-accent-light">{PRICING.permanentFounding.feePercent}% for the first 3 venues each month.</span>
             </p>
-            <Link href="/#contact?service=permanent" className="btn btn-accent mt-8 self-start">Submit a role brief</Link>
+            <Link href="/?service=permanent#contact" className="btn btn-accent mt-8 self-start">Submit a role brief</Link>
           </Reveal>
         </div>
 
         <p className="mt-6 max-w-[100ch] text-[12.5px] leading-relaxed text-muted">
-          Casual introductions: if the candidate fails to show without 4+ hours&apos; notice, the $99 is credited and OCN will use best
-          efforts to source a replacement, subject to availability. The credit covers the introduction, not the shift. {PRICING.gstDisclosure}
+          Casual introductions: if the candidate misses the confirmed shift without at least 4 hours&apos; notice, you don&apos;t pay the $99
+          (or we refund it if you already have), and OCN will look for a replacement, subject to availability.{" "}
+          <Link href="/hospitality-staff-sydney" className="underline underline-offset-4 hover:text-ink">More about hiring through OCN</Link>.
         </p>
       </div>
     </section>

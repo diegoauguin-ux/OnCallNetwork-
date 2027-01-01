@@ -16,19 +16,7 @@ async function safeSend(
   html: string,
   replyTo?: string
 ): Promise<void> {
-  const client = getClient();
-  if (!client) return;
-  try {
-    await client.emails.send({
-      from: FROM,
-      to,
-      subject,
-      html,
-      replyTo: replyTo || REPLY_TO,
-    });
-  } catch (error) {
-    console.error("[email] send failed", error);
-  }
+  await trySend(to, subject, html, replyTo);
 }
 
 export type SendResult = { ok: boolean; error?: string };
@@ -86,11 +74,11 @@ export async function sendVenueConfirmation(to: string, contactName: string, ser
   const html = brand(
     "We&rsquo;ve got your brief",
     `<p>Hi ${escapeHtml(contactName)},</p>
-     <p>Thanks for reaching out to On Call Network. Diego has received your enquiry about <strong>${escapeHtml(serviceType)}</strong> and will personally respond within <strong>2 business hours</strong>.</p>
+     <p>Thanks for reaching out to On Call Network. Diego has received your enquiry about <strong>${escapeHtml(serviceType)}</strong> and will reply personally the <strong>same business day</strong>.</p>
      <p>If it&rsquo;s urgent, reply directly to this email and Diego will see it straight away.</p>
      <p>&mdash; The On Call Network team</p>`
   );
-  await safeSend(to, "We&rsquo;ve got your brief &mdash; On Call Network", html);
+  await safeSend(to, "We\u2019ve got your brief | On Call Network", html);
 }
 
 export async function sendVenueInternalNotice(record: {
@@ -102,8 +90,8 @@ export async function sendVenueInternalNotice(record: {
   suburb?: string;
   positionsNeeded?: string;
   additionalNotes?: string;
-}): Promise<void> {
-  const rows = Object.entries(record)
+}, saved = true): Promise<SendResult> {
+  const rows = Object.entries({ ...record, "Saved to Airtable": saved ? "Yes" : "NO - keep this email" })
     .filter(([, v]) => v && String(v).trim().length > 0)
     .map(
       ([k, v]) =>
@@ -114,7 +102,7 @@ export async function sendVenueInternalNotice(record: {
     "New venue enquiry",
     `<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#faf9f6;border-radius:10px;overflow:hidden">${rows}</table>`
   );
-  await safeSend(NOTIFY_TO, `New venue enquiry: ${record.venueName}`, html, record.email);
+  return trySend(NOTIFY_TO, `New venue enquiry: ${record.venueName}${saved ? "" : " - NOT SAVED to Airtable"}`, html, record.email);
 }
 
 export async function sendCandidateConfirmation(
@@ -125,11 +113,11 @@ export async function sendCandidateConfirmation(
   const html = brand(
     "Application received",
     `<p>Hi ${escapeHtml(fullName.split(" ")[0] || fullName)},</p>
-     <p>Thanks for applying to the On Call Network for the role of <strong>${escapeHtml(role)}</strong>. Diego reviews every application personally and will reply within <strong>48 hours</strong> if there&rsquo;s a match for your profile in Sydney.</p>
+     <p>Thanks for applying to the On Call Network for the role of <strong>${escapeHtml(role)}</strong>. Diego reads every application and will contact you if a role comes up that fits your profile. We can&rsquo;t promise shifts.</p>
      <p>In the meantime, feel free to reply to this email with anything else we should know.</p>
      <p>&mdash; Diego Pascal, Founder</p>`
   );
-  await safeSend(to, "Application received &mdash; On Call Network", html);
+  await safeSend(to, "Application received | On Call Network", html);
 }
 
 export async function sendCandidateInternalNotice(record: {
@@ -165,20 +153,27 @@ export async function sendCandidateFailureAlert(info: {
   email: string;
   phone: string;
   role: string;
+  cvUrl?: string;
+  rsaUrl?: string;
   error: string;
-}): Promise<void> {
+}): Promise<SendResult> {
+  const row = (label: string, value?: string) =>
+    value
+      ? `<tr><td style="padding:6px 10px;color:#6b7280;font-size:13px">${label}</td><td style="padding:6px 10px">${escapeHtml(value)}</td></tr>`
+      : "";
   const html = brand(
     "Candidate application FAILED to save",
-    `<p>This person tried to apply but the system could not save it. Please contact them directly.</p>
+    `<p>This person tried to apply but the system could not save it in Airtable. Keep this email, it has their details.</p>
      <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;background:#faf9f6;border-radius:10px;overflow:hidden">
        <tr><td style="padding:6px 10px;color:#6b7280;font-size:13px">Name</td><td style="padding:6px 10px">${escapeHtml(info.fullName)}</td></tr>
        <tr><td style="padding:6px 10px;color:#6b7280;font-size:13px">Email</td><td style="padding:6px 10px">${escapeHtml(info.email)}</td></tr>
        <tr><td style="padding:6px 10px;color:#6b7280;font-size:13px">Phone</td><td style="padding:6px 10px">${escapeHtml(info.phone)}</td></tr>
        <tr><td style="padding:6px 10px;color:#6b7280;font-size:13px">Role</td><td style="padding:6px 10px">${escapeHtml(info.role)}</td></tr>
+       ${row("CV", info.cvUrl)}${row("RSA", info.rsaUrl)}
        <tr><td style="padding:6px 10px;color:#6b7280;font-size:13px">Error</td><td style="padding:6px 10px">${escapeHtml(info.error.slice(0, 300))}</td></tr>
      </table>`
   );
-  await safeSend(NOTIFY_TO, `ALERT: candidate application failed (${info.fullName})`, html, info.email);
+  return trySend(NOTIFY_TO, `ALERT: candidate application failed (${info.fullName})`, html, info.email);
 }
 
 function escapeHtml(value: string): string {
@@ -199,7 +194,7 @@ export async function sendDjEnquiryConfirmation(to: string, fullName: string, ev
      <p>&mdash; Diego Pascal, On Call Network</p>`,
     "Corporate DJ and event entertainment, Sydney"
   );
-  return trySend(to, "We&rsquo;ve got your enquiry &mdash; On Call Network", html);
+  return trySend(to, "We\u2019ve got your enquiry | On Call Network", html);
 }
 
 export async function sendDjInternalNotice(record: Record<string, string>, replyTo: string, subjectName: string): Promise<SendResult> {
@@ -217,4 +212,12 @@ export async function sendDjInternalNotice(record: Record<string, string>, reply
     "Corporate DJ and event entertainment, Sydney"
   );
   return trySend(NOTIFY_TO, `New DJ enquiry: ${subjectName}`, html, replyTo);
+}
+
+export async function sendAirtableAlert(subject: string, lines: string[]): Promise<SendResult> {
+  const html = brand(
+    escapeHtml(subject),
+    lines.map((l) => `<p style="margin:0 0 10px">${escapeHtml(l)}</p>`).join("")
+  );
+  return trySend(NOTIFY_TO, `ALERT: ${subject}`, html);
 }

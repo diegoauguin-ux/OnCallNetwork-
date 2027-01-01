@@ -163,13 +163,6 @@ export default function TermsAndConditionsPage() {
               </li>
             </ul>
 
-            <h3>4.3 GST</h3>
-            <p>
-              All fees stated on the website and in these Terms are{" "}
-              <strong>GST-exclusive</strong>. GST will be added to invoices
-              where applicable under Australian taxation law.
-            </p>
-
             <h2>5. Replacement Guarantee (Permanent Placements only)</h2>
             <p>
               If a Candidate placed by OCN resigns or is terminated for cause
@@ -195,15 +188,15 @@ export default function TermsAndConditionsPage() {
               </li>
             </ul>
 
-            <h2>6. Introduction Service Credit (Casual Introductions only)</h2>
+            <h2>6. No-show protection (Casual Introductions only)</h2>
             <p>
               If a Candidate fails to attend a confirmed shift without prior
               notice of at least 4 hours:
             </p>
             <ul>
               <li>
-                The $99 Introduction Fee is refunded in full within 7 business
-                days.
+                The $99 Introduction Fee is not payable. If it has already been
+                paid, it is refunded in full within 7 business days.
               </li>
               <li>
                 OCN will personally source a replacement Candidate at no

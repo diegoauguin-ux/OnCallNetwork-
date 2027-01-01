@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/phone";
 
 const NAV = [
   { name: "Hire staff", href: "#hire" },
@@ -20,7 +21,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? "";
   const onDj = pathname.startsWith("/dj-hire-sydney");
-  const quoteHref = onDj ? "#quote" : "/#contact?service=permanent";
+  const quoteHref = onDj ? "#quote" : "/?service=casual#contact";
   const quoteLabel = onDj ? "Get a free quote" : "Get a quote";
 
   useEffect(() => {
@@ -65,6 +66,16 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a href={PHONE_HREF} className="hidden h-11 items-center gap-2 px-3 text-[14.5px] font-medium xl:inline-flex">
+            <Phone className="h-4 w-4" /> {PHONE_DISPLAY}
+          </a>
+          <a
+            href={PHONE_HREF}
+            aria-label={`Call ${PHONE_DISPLAY}`}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 xl:hidden"
+          >
+            <Phone className="h-5 w-5" />
+          </a>
           <Link href={quoteHref} className="btn btn-solid hidden h-11 px-5 text-[14.5px] sm:inline-flex">
             {quoteLabel}
           </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/phone";
 import { venuesFAQ, workersFAQ } from "@/lib/faq-data";
 
 
@@ -22,7 +23,8 @@ export default function FAQ() {
             <a className="underline decoration-accent decoration-2 underline-offset-4" href="mailto:hello@oncallnetwork.com.au">
               hello@oncallnetwork.com.au
             </a>{" "}
-            and Diego replies personally.
+            or call{" "}
+            <a className="underline decoration-accent decoration-2 underline-offset-4" href={PHONE_HREF}>{PHONE_DISPLAY}</a>.
           </p>
         </div>
 
@@ -67,10 +69,9 @@ export default function FAQ() {
                   </h3>
                   <div
                     id={`faq-${tab}-${i}`}
-                    role="region"
                     className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                   >
-                    <div className="overflow-hidden">
+                    <div className={`overflow-hidden ${isOpen ? "" : "invisible"}`}>
                       <p className="max-w-[62ch] pb-6 text-[16px] leading-[1.65] text-ink/70">{item.answer}</p>
                     </div>
                   </div>

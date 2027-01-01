@@ -38,6 +38,10 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [],
   },
+  async redirects() {
+    // Old worker form: replaced by the application form on the home page.
+    return [{ source: "/register/worker", destination: "/#apply", permanent: true }];
+  },
   async headers() {
     return [
       {

@@ -3,5 +3,11 @@
     "env": {
       "NPM_FLAGS": "--legacy-peer-deps"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/airtable-sync",
+      "schedule": "0 20 * * *"
+    }
+  ]
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SITE } from "@/lib/site-config";
 import { DJ, DJ_BASE_PATH } from "@/lib/dj";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/phone";
 
 const PATHS = [
   { n: "01", t: "I need staff", s: "Vetted Sydney hospitality staff. From $99.", h: "#hire" },
@@ -20,7 +21,11 @@ export default function Hero() {
             Hospitality hiring in Sydney, handled by someone who <em className="italic text-forest">answers the phone.</em>
           </h1>
           <p className="mt-7 max-w-[44ch] text-[19px] leading-[1.5] text-ink/75">
-            Every candidate interviewed and reference-checked by the founder.
+            Every candidate we introduce is interviewed and reference-checked by the founder.
+          </p>
+          <p className="mt-5 text-[17px] text-ink/75">
+            Call Diego:{" "}
+            <a href={PHONE_HREF} className="font-medium text-ink underline decoration-accent decoration-2 underline-offset-4">{PHONE_DISPLAY}</a>
           </p>
         </div>
 

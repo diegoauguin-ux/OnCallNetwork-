@@ -1,8 +1,10 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
+import ServiceFromUrl from "@/components/service-from-url";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/phone";
 import {
   Send,
   Building2,
@@ -27,8 +29,6 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 type ServiceType =
   | "Permanent Placement (18% of annual salary)"
   | "Casual Introduction ($99 per intro)"
-  | "Priority plan (enquire)"
-  | "Venue partner (enquire)"
   | "General Enquiry";
 
 type RoleNeeded =
@@ -39,6 +39,7 @@ type RoleNeeded =
   | "FOH Manager"
   | "BOH Manager"
   | "Bartender"
+  | "Waitstaff"
   | "Barista"
   | "Kitchen Hand"
   | "Multiple Roles"
@@ -61,8 +62,6 @@ type FormData = {
 const serviceOptions: ServiceType[] = [
   "Permanent Placement (18% of annual salary)",
   "Casual Introduction ($99 per intro)",
-  "Priority plan (enquire)",
-  "Venue partner (enquire)",
   "General Enquiry",
 ];
 
@@ -74,6 +73,7 @@ const roleOptions: RoleNeeded[] = [
   "FOH Manager",
   "BOH Manager",
   "Bartender",
+  "Waitstaff",
   "Barista",
   "Kitchen Hand",
   "Multiple Roles",
@@ -82,7 +82,7 @@ const roleOptions: RoleNeeded[] = [
 
 const initialFormData: FormData = {
   formType: "venue",
-  serviceType: "Permanent Placement (18% of annual salary)",
+  serviceType: "Casual Introduction ($99 per intro)",
   venueName: "",
   contactName: "",
   email: "",
@@ -94,18 +94,6 @@ const initialFormData: FormData = {
   consentAccepted: false,
 };
 
-function readServiceFromHash(): ServiceType | null {
-  if (typeof window === "undefined") return null;
-  const hash = window.location.hash || "";
-  const query = hash.includes("?") ? hash.split("?")[1] : "";
-  const params = new URLSearchParams(query);
-  const service = params.get("service");
-  if (service === "casual") return "Casual Introduction ($99 per intro)";
-  if (service === "permanent")
-    return "Permanent Placement (18% of annual salary)";
-  return null;
-}
-
 export default function ContactForm() {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -113,17 +101,6 @@ export default function ContactForm() {
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [turnstileKey, setTurnstileKey] = useState<number>(0);
   const [honeypot, setHoneypot] = useState<string>("");
-
-  useEffect(() => {
-    const pre = readServiceFromHash();
-    if (pre) setFormData((prev) => ({ ...prev, serviceType: pre }));
-    const onHashChange = () => {
-      const next = readServiceFromHash();
-      if (next) setFormData((prev) => ({ ...prev, serviceType: next }));
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -185,6 +162,17 @@ export default function ContactForm() {
 
   return (
     <section id="contact" className="py-12 md:py-24 bg-white scroll-mt-20">
+      <Suspense fallback={null}>
+        <ServiceFromUrl
+          onService={(s) =>
+            setFormData((prev) => ({
+              ...prev,
+              serviceType:
+                s === "casual" ? "Casual Introduction ($99 per intro)" : "Permanent Placement (18% of annual salary)",
+            }))
+          }
+        />
+      </Suspense>
       <div className="wrap">
         <div className="grid lg:grid-cols-2 gap-12">
           <motion.div
@@ -199,12 +187,19 @@ export default function ContactForm() {
               Submit a Role Brief
             </h2>
             <p className="text-lg text-gray-600 mb-8">
-              Tell us what you need. We respond within 2 hours on business days.
+              Tell us what you need. We reply the same business day.
             </p>
 
             <div className="space-y-4 mb-8">
               <div className="p-5 bg-[#14342B] rounded-md text-white">
-                <p className="font-semibold mb-2">Prefer email?</p>
+                <p className="font-semibold mb-2">Prefer to talk?</p>
+                <a
+                  href={PHONE_HREF}
+                  className="mb-3 flex items-center gap-2 text-[#EE8D76] text-lg font-bold hover:text-white transition-colors"
+                >
+                  <Phone className="w-5 h-5 flex-shrink-0" />
+                  <span>{PHONE_DISPLAY}</span>
+                </a>
                 <a
                   href="mailto:hello@oncallnetwork.com.au"
                   className="inline-flex items-center gap-2 text-[#EE8D76] text-lg font-bold hover:text-white transition-colors break-all"
@@ -215,7 +210,7 @@ export default function ContactForm() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-sm text-gray-500">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
               <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
               Every enquiry is handled by the founder.
             </div>
@@ -234,7 +229,7 @@ export default function ContactForm() {
                   </div>
                   <h3 className="text-2xl font-bold text-[#14342B] mb-2">Got it!</h3>
                   <p className="text-gray-600 mb-4">
-                    Diego will be in touch within 2 hours on business days.
+                    Diego will reply the same business day.
                   </p>
                   <button
                     onClick={() => setStatus("idle")}
@@ -303,7 +298,7 @@ export default function ContactForm() {
                     <label htmlFor="phone" className="block text-sm font-medium text-[#14342B] mb-1.5">Phone *</label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input id="phone" type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder="0400 000 000" className="w-full h-[52px] text-base pl-11 pr-4 rounded-lg border border-[#E2DDD1] focus:border-[#0E1512] focus:ring-0 outline-none transition-all bg-white text-gray-900" />
+                      <input id="phone" type="tel" name="phone" value={formData.phone} onChange={handleChange} required placeholder="Mobile or landline" className="w-full h-[52px] text-base pl-11 pr-4 rounded-lg border border-[#E2DDD1] focus:border-[#0E1512] focus:ring-0 outline-none transition-all bg-white text-gray-900" />
                     </div>
                   </div>
                 </div>

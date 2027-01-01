@@ -16,7 +16,7 @@ import {
   sendCandidateInternalNotice,
   sendCandidateFailureAlert,
 } from "@/lib/email";
-import { roleNeedsRsa } from "@/lib/candidate-roles";
+import { isAustralianPhone } from "@/lib/phone";
 
 export const runtime = "nodejs";
 
@@ -25,8 +25,6 @@ const venueSchema = z.object({
   serviceType: z.enum([
     "Permanent Placement (18% of annual salary)",
     "Casual Introduction ($99 per intro)",
-    "Priority plan (enquire)",
-    "Venue partner (enquire)",
     "General Enquiry",
   ]),
   venueName: z.string().trim().min(1, "Venue name is required").max(120),
@@ -35,10 +33,8 @@ const venueSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(
-      /^04\d{2}\s?\d{3}\s?\d{3}$/,
-      "Phone must be Australian mobile format (04XX XXX XXX)"
-    ),
+    .max(30)
+    .refine(isAustralianPhone, "Please enter a valid Australian phone number, for example 0400 000 000 or (02) 9000 0000"),
   suburb: z.string().trim().max(120).optional().default(""),
   positionsNeeded: z.string().trim().max(120).optional().default(""),
   immediateNeed: z.string().trim().max(120).optional().default(""),
@@ -200,9 +196,11 @@ export async function POST(request: NextRequest) {
       const certifications = parsed.data.certifications;
       const yearsNum = Number(parsed.data.yearsInAustralia.replace(/[^\d.]/g, ""));
 
-      let id: string;
+      let id = "";
+      let cvUrl = "";
+      let rsaUrl = "";
       try {
-        const [cvUrl, rsaUrl] = await Promise.all([
+        [cvUrl, rsaUrl] = await Promise.all([
           hasCvFile ? uploadCandidateFile(cvFile as File, "cv") : Promise.resolve(""),
           hasRsaFile ? uploadCandidateFile(rsaFile as File, "rsa") : Promise.resolve(""),
         ]);
@@ -233,21 +231,28 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         // The applicant did the right thing; make sure Diego still hears about it.
         console.error("Candidate application failed", error);
-        await sendCandidateFailureAlert({
+        const alert = await sendCandidateFailureAlert({
           fullName: parsed.data.fullName,
           email: parsed.data.email,
           phone: parsed.data.phone,
           role: parsed.data.roleApplyingFor,
+          cvUrl,
+          rsaUrl,
           error: error instanceof Error ? error.message : "unknown error",
         });
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "We couldn't save your application just now. We've been notified and will contact you, or please try again in a few minutes.",
-          },
-          { status: 500 }
-        );
+        if (!alert.ok) {
+          return NextResponse.json(
+            {
+              success: false,
+              message:
+                "We couldn't save your application just now. Please try again in a few minutes or email hello@oncallnetwork.com.au.",
+            },
+            { status: 500 }
+          );
+        }
+        // Diego has the details by email, so the applicant should not have to apply twice.
+        await sendCandidateConfirmation(parsed.data.email, parsed.data.fullName, parsed.data.roleApplyingFor);
+        return NextResponse.json({ success: true, message: "Application received successfully" });
       }
 
       await Promise.allSettled([
@@ -317,15 +322,16 @@ export async function POST(request: NextRequest) {
       consentTimestamp,
     };
 
-    const { id } = await createVenueRecord(venueRecord);
+    let id = "";
+    try {
+      ({ id } = await createVenueRecord(venueRecord));
+    } catch (error) {
+      // Never lose a paying lead: it is still emailed below, flagged as not saved.
+      console.error("[venue-contact] Airtable write FAILED", error);
+    }
 
-    await Promise.allSettled([
-      sendVenueConfirmation(
-        parsedVenue.data.email,
-        parsedVenue.data.contactPerson,
-        parsedVenue.data.serviceType
-      ),
-      sendVenueInternalNotice({
+    const notice = await sendVenueInternalNotice(
+      {
         serviceType: parsedVenue.data.serviceType,
         venueName: parsedVenue.data.venueName,
         contactPerson: parsedVenue.data.contactPerson,
@@ -334,8 +340,22 @@ export async function POST(request: NextRequest) {
         suburb: parsedVenue.data.suburb,
         positionsNeeded: parsedVenue.data.positionsNeeded,
         additionalNotes: parsedVenue.data.additionalNotes,
-      }),
-    ]);
+      },
+      Boolean(id)
+    );
+
+    if (!id && !notice.ok) {
+      return NextResponse.json(
+        { success: false, message: "We couldn't send your request just now. Please try again or email hello@oncallnetwork.com.au." },
+        { status: 500 }
+      );
+    }
+
+    await sendVenueConfirmation(
+      parsedVenue.data.email,
+      parsedVenue.data.contactPerson,
+      parsedVenue.data.serviceType
+    );
 
     return NextResponse.json({
       success: true,
