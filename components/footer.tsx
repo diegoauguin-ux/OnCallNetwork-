@@ -1,13 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE } from "@/lib/site-config";
+import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/phone";
 
 const LINKS = [
-  { n: "Hire staff", h: "/#hire" },
+  { n: "Hire hospitality staff", h: "/hospitality-staff-sydney" },
   { n: "Find work", h: "/#apply" },
   { n: "CV rewrite", h: "/cv" },
   { n: "Corporate DJ hire", h: "/dj-hire-sydney" },
-  { n: "Job guides", h: "/guides" },
+  { n: "Hiring and job guides", h: "/guides" },
   { n: "Contact", h: "/#contact" },
 ];
 
@@ -24,7 +25,8 @@ export default function Footer() {
             <p className="mt-6 max-w-[44ch] font-display text-[30px] leading-[1.1] tracking-tight text-paper/90">
               Sydney hospitality hiring, done by one person who answers the phone.
             </p>
-            <a href="mailto:hello@oncallnetwork.com.au" className="mt-8 inline-block text-[17px] underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-light">
+            <a href={PHONE_HREF} className="mt-8 block text-[17px] font-medium hover:text-accent-light">{PHONE_DISPLAY}</a>
+            <a href="mailto:hello@oncallnetwork.com.au" className="mt-3 inline-block text-[17px] underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-light">
               hello@oncallnetwork.com.au
             </a>
             <p className="mt-3 text-[14px] text-paper/60">
@@ -65,7 +67,7 @@ export default function Footer() {
         </p>
 
         <div className="mt-6 flex flex-col justify-between gap-3 text-[13px] text-paper/50 md:flex-row">
-          <p>&copy; 2026 On Call Network. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} On Call Network. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/terms-and-conditions" className="hover:text-paper">Terms &amp; Conditions</Link>
             <Link href="/privacy" className="hover:text-paper">Privacy Policy</Link>

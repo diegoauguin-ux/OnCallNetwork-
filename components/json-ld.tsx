@@ -19,6 +19,7 @@ const organization = {
     {
       "@type": "ContactPoint",
       email: "hello@oncallnetwork.com.au",
+      telephone: "+61493906632",
       contactType: "customer service",
       areaServed: "AU-NSW",
       availableLanguage: ["English"],
@@ -38,6 +39,7 @@ const localBusiness = {
   name: "On Call Network",
   url: BASE_URL,
   email: "hello@oncallnetwork.com.au",
+  telephone: "+61493906632",
   priceRange: "$$",
   areaServed: [
     { "@type": "City", name: "Sydney" },

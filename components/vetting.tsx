@@ -6,7 +6,7 @@ export default function Vetting() {
       <div className="wrap">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <h2 className="h-display h-section max-w-[18ch] !text-paper">Five checks before anyone meets your venue.</h2>
-          <p className="max-w-[30ch] text-[15.5px] text-paper/70">Same process for every applicant. Capacity is limited on purpose.</p>
+          <p className="max-w-[30ch] text-[15.5px] text-paper/70">Same process for every candidate we introduce.</p>
         </div>
         <ol className="mt-12 grid border-t border-paper/25 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((s, i) => (
